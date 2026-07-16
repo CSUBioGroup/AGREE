@@ -7,62 +7,95 @@ clustering, and spatial label refinement.
 
 ## Installation
 
-    git clone https://github.com/CSUBioGroup/AGREE.git
-    cd AGREE
-    pip install -r requirements.txt
+```bash
+git clone https://github.com/CSUBioGroup/AGREE.git
+cd AGREE
+pip install -r requirements.txt
+```
 
 For editable installation:
 
-    pip install -e .
+```bash
+pip install -e .
+```
 
-## Package structure
+## Requirements
 
-    AGREE/
-    |-- config.py     Public model configuration
-    |-- utils.py      Graph, embedding, clustering, and refinement utilities
-    |-- model.py      Main AGREE workflow and progress logging
-    |-- __init__.py   Public package interface
+Core package versions used in the project environment are listed below.
 
-The public configuration intentionally exposes only three parameters:
+```text
+python==3.8.20
+anndata==0.9.2
+scanpy==1.9.6
+numpy==1.24.3
+pandas==2.0.3
+scipy==1.10.1
+scikit-learn==1.3.2
+networkx==3.1
+gensim==4.3.3
+matplotlib==3.7.5
+jupyterlab==4.3.5
+```
 
-    from AGREE import AGREEConfig
+Install the Python dependencies with:
 
-    config = AGREEConfig(
-        embedding_dim=16,
-        walk_length=10,
-        window_size=2,
-    )
+```bash
+pip install -r requirements.txt
+```
 
-## Quick start
+## Package Structure
 
-    from AGREE import AGREEConfig, run_agree
+```text
+AGREE/
+|-- config.py     Public model configuration
+|-- utils.py      Graph, embedding, clustering, and refinement utilities
+|-- model.py      Main AGREE workflow and progress logging
+|-- __init__.py   Public package interface
+```
 
-    agree_labels = run_agree(
-        base_labels_list,
-        n_clusters,
-        spatial_coords=spatial,
-        config=AGREEConfig(),
-        method_names=method_names,
-    )
+## Quick Start
 
-## Reproduction notebooks
+```python
+from AGREE import AGREEConfig, run_agree
 
-- notebooks/01_AGREE_model.ipynb presents the complete modular implementation.
-- notebooks/02_DLPFC_151671_tutorial.ipynb reproduces AGREE on DLPFC slice
-  151671, reports ARI, NMI, COM, and HOM, and visualizes Ground Truth and
-  AGREE using plt.show().
+agree_labels = run_agree(
+    base_labels_list,
+    n_clusters,
+    spatial_coords=spatial,
+    config=AGREEConfig(),
+    method_names=method_names,
+)
+```
 
-The tutorial reads the BASS, SpatialPCA, GraphST, STAGATE, conST, DeepST,
-spaceflow, CCST, and SpaGCN partitions from the prepared AnnData object.
+## Documentation
 
-## Reference result
+- `docs/01_AGREE_model.ipynb` presents the complete modular implementation.
+- `docs/02_DLPFC_151671_tutorial.ipynb` demonstrates the DLPFC slice 151671
+  workflow, calculates ARI, NMI, COM, and HOM, and visualizes Ground Truth and
+  AGREE using `plt.show()`.
 
-Using the documented myenv environment and DLPFC slice 151671:
+## Compared Methods
 
-    ARI: 0.8550
-    NMI: 0.7838
-    COM: 0.7858
-    HOM: 0.7819
+The following spatial-domain detection and ensemble consensus methods were
+used for performance benchmarking.
+
+### Base Spatial-Domain Detection Methods
+
+- [BASS](https://github.com/zhengli09/BASS)
+- [SpatialPCA](https://github.com/shangll123/SpatialPCA)
+- [GraphST](https://github.com/JinmiaoChenLab/GraphST)
+- [STAGATE](https://github.com/zhanglabtools/STAGATE)
+- [conST](https://github.com/ys-zong/conST)
+- [DeepST](https://github.com/JiangBioLab/DeepST)
+- [SpaceFlow](https://github.com/hongleir/SpaceFlow)
+- [CCST](https://github.com/xiaoyeye/CCST)
+- [SpaGCN](https://github.com/jianhuupenn/SpaGCN)
+
+### Ensemble Consensus Methods
+
+- [EnSDD](https://doi.org/10.1038/s42003-024-07001-y)
+- [SpatialESD](https://doi.org/10.1002/advs.202520912)
+- [STCC](https://doi.org/10.1101/gr.280031.124)
 
 ## Citation
 

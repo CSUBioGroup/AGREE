@@ -15,5 +15,5 @@ Import the public API and provide one label vector per base method:
        method_names=method_names,
    )
 
-See notebooks/02_DLPFC_151671_tutorial.ipynb for the complete DLPFC
-reproduction workflow.
+See 02_DLPFC_151671_tutorial.ipynb in this documentation directory for the
+complete DLPFC reproduction workflow.
