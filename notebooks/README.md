@@ -1,8 +1,8 @@
 # Notebooks
 
-This directory is reserved for lightweight tutorials and figure-oriented
-analysis notebooks.
+- 01_AGREE_model.ipynb presents the complete modular AGREE implementation.
+- 02_DLPFC_151671_tutorial.ipynb reproduces the DLPFC 151671 benchmark.
 
-The cleaned Python package in `AGREE/` should be treated as the source of truth.
-Notebook code should import package functions instead of duplicating model
-implementation details.
+Run the tutorial with the myenv kernel. It prints the AGREE progress log,
+calculates ARI, NMI, COM, and HOM directly, and displays the Ground Truth and
+AGREE spatial domains without writing result files.

@@ -1,11 +1,16 @@
-API Reference
-=============
+API
+===
 
-Core functions are exposed from the top-level package:
+Public interface
+----------------
 
-.. code-block:: python
+.. autoclass:: AGREE.config.AGREEConfig
+   :members:
 
-   from AGREE import AGREEConfig, run_agree, run_deepwalk_ec
+.. autofunction:: AGREE.model.run_agree
 
-``run_agree`` is the primary entry point. ``run_deepwalk_ec`` is a compatibility
-wrapper for earlier experiment notebooks.
+Computational utilities
+-----------------------
+
+.. automodule:: AGREE.utils
+   :members:

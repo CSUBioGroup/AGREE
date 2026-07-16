@@ -7,7 +7,7 @@ name = "AGREE"
 version = "0.1.0"
 description = "Spatial transcriptomics ensemble consensus clustering with weighted DeepWalk."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.8"
 license = {text = "MIT"}
 authors = [
   {name = "CSUBioGroup"}

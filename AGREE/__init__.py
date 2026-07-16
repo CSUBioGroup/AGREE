@@ -1,19 +1,6 @@
-"""AGREE: spatial transcriptomics ensemble consensus clustering."""
+"""AGREE: ensemble consensus clustering for spatial transcriptomics."""
 
-from .model import (
-    AGREEConfig,
-    compute_partition_weights,
-    refine_labels,
-    run_agree,
-    run_deepwalk_ec,
-)
+from .config import AGREEConfig
+from .model import run_agree
 
-__all__ = [
-    "AGREEConfig",
-    "compute_partition_weights",
-    "refine_labels",
-    "run_agree",
-    "run_deepwalk_ec",
-]
-
-__version__ = "0.1.0"
+__all__ = ["AGREEConfig", "run_agree"]
