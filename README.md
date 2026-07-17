@@ -48,8 +48,9 @@ pip install -r requirements.txt
 ```text
 AGREE/
 |-- config.py     Public model configuration
-|-- utils.py      Graph, embedding, clustering, and refinement utilities
-|-- model.py      Main AGREE workflow and progress logging
+|-- model.py      Weighting, graph construction, and DeepWalk components
+|-- utils.py      Label processing, clustering, and spatial refinement
+|-- AGREE.py      Main AGREE workflow and progress logging
 |-- __init__.py   Public package interface
 ```
 

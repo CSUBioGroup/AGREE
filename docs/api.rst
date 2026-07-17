@@ -7,10 +7,16 @@ Public interface
 .. autoclass:: AGREE.config.AGREEConfig
    :members:
 
-.. autofunction:: AGREE.model.run_agree
+.. autofunction:: AGREE.AGREE.run_agree
 
-Computational utilities
------------------------
+Core model components
+---------------------
+
+.. automodule:: AGREE.model
+   :members:
+
+General utilities
+-----------------
 
 .. automodule:: AGREE.utils
    :members:
