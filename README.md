@@ -71,7 +71,7 @@ agree_labels = run_agree(
 ## Documentation
 
 - `docs/01_AGREE_model.ipynb` presents the complete modular implementation.
-- `docs/02_DLPFC_151671_tutorial.ipynb` demonstrates the DLPFC slice 151671
+- `docs/AGREE_tutorial.ipynb` demonstrates the DLPFC slice 151671
   workflow, calculates ARI, NMI, COM, and HOM, and visualizes Ground Truth and
   AGREE using `plt.show()`.
 

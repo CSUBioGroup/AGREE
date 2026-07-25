@@ -1,0 +1,4 @@
+Sphinx==7.4.7
+sphinx-rtd-theme==3.0.2
+myst-nb==1.1.2
+sphinx-copybutton==0.5.2
