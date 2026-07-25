@@ -68,12 +68,21 @@ agree_labels = run_agree(
 )
 ```
 
-## Documentation
+## Download Data
 
-- `docs/01_AGREE_model.ipynb` presents the complete modular implementation.
-- `docs/AGREE_tutorial.ipynb` demonstrates the DLPFC slice 151671
-  workflow, calculates ARI, NMI, COM, and HOM, and visualizes Ground Truth and
-  AGREE using `plt.show()`.
+The datasets used by AGREE are available from
+[Zenodo](https://zenodo.org/records/21522593).
+
+## Tutorial
+
+For step-by-step instructions on installing, running, and reproducing AGREE,
+see the [official documentation](https://agree.readthedocs.io/en/latest/index.html).
+
+## Online Platform
+
+The [AGREE Online Platform](https://agree.csuligroup.com) provides direct
+access to AGREE and allows users to experience its consensus clustering and
+spatial-domain analysis capabilities without a local installation.
 
 ## Compared Methods
 

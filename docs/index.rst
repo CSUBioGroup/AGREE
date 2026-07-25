@@ -8,16 +8,21 @@ clustering, and spatial label refinement.
 
 .. toctree::
    :maxdepth: 2
-   :caption: Getting Started
+   :caption: Documentation
 
    installation
+   method
+   api
    usage
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Tutorial
+
    AGREE_tutorial
 
 .. toctree::
    :maxdepth: 2
-   :caption: Method and API
+   :caption: Online Platform
 
-   method
-   api
-   01_AGREE_model
+   platform

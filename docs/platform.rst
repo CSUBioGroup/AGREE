@@ -1,0 +1,10 @@
+AGREE Online Platform
+=====================
+
+The AGREE online platform provides direct access to the framework without
+requiring a local installation. Users can upload spatial-domain partitions,
+run AGREE consensus clustering, and explore the resulting spatial domains
+through an interactive interface.
+
+Visit the `AGREE Online Platform <https://agree.csuligroup.com>`_ to experience
+AGREE online.

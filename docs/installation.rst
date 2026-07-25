@@ -29,9 +29,8 @@ Alternatively, create the environment from the provided Conda specification:
    conda env create -f environment.yml
    conda activate myenv
 
-Tutorial data
--------------
+Data availability
+-----------------
 
-The tutorial uses DLPFC slice 151671. Set ``DATA_PATH`` in
-``AGREE_tutorial.ipynb`` to the location of the corresponding ``.h5ad`` file
-before running the notebook in a new environment.
+The datasets used by AGREE are available from
+`Zenodo <https://zenodo.org/records/21522593>`_.
