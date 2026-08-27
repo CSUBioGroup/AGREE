@@ -1,4 +1,4 @@
-"""Core methodological components of the AGREE model."""
+"""Core components of the AGREE adaptive graph reconciliation framework."""
 
 import random
 
@@ -10,10 +10,10 @@ from sklearn.metrics import normalized_mutual_info_score
 from sklearn.neighbors import kneighbors_graph
 
 
-def compute_partition_weights(labels_list):
-    """Weight each partition by its mean NMI with all partitions."""
+def calibrate_partition_reliability(base_partitions):
+    """Calibrate source reliability from ensemble-wide NMI concordance."""
 
-    n_partitions = len(labels_list)
+    n_partitions = len(base_partitions)
     if n_partitions <= 1:
         return np.ones(n_partitions)
 
@@ -21,59 +21,64 @@ def compute_partition_weights(labels_list):
     for i in range(n_partitions):
         for j in range(i, n_partitions):
             score = normalized_mutual_info_score(
-                labels_list[i], labels_list[j]
+                base_partitions[i], base_partitions[j]
             )
             nmi_matrix[i, j] = score
             nmi_matrix[j, i] = score
 
-    weights = nmi_matrix.mean(axis=1)
-    return weights / (weights.mean() + 1e-10)
+    reliability_weights = nmi_matrix.mean(axis=1)
+    return reliability_weights / (
+        reliability_weights.mean() + 1e-10
+    )
 
 
-def build_cluster_graph(
-    labels_list,
-    partition_weights,
+def construct_reconciliation_graph(
+    base_partitions,
+    reliability_weights,
     spatial_coords=None,
     spatial_k=6,
     beta=0.3,
     edge_threshold=0.001,
 ):
-    """Build the quality-aware cluster graph with optional spatial fusion."""
+    """Construct the candidate-domain graph through dual-view fusion."""
 
-    n_samples = len(labels_list[0])
+    n_spots = len(base_partitions[0])
     rows = []
     columns = []
     values = []
     offset = 0
 
-    for partition_index, labels in enumerate(labels_list):
+    for partition_index, labels in enumerate(base_partitions):
         _, inverse = np.unique(labels, return_inverse=True)
-        n_clusters = len(np.unique(labels))
-        rows.extend(range(n_samples))
+        n_domains = len(np.unique(labels))
+        rows.extend(range(n_spots))
         columns.extend(inverse + offset)
         values.extend(
-            [partition_weights[partition_index]] * n_samples
+            [reliability_weights[partition_index]] * n_spots
         )
-        offset += n_clusters
+        offset += n_domains
 
-    n_cluster_nodes = offset
-    membership = sparse.csc_matrix(
+    n_candidate_domains = offset
+    candidate_domain_association = sparse.csc_matrix(
         (values, (rows, columns)),
-        shape=(n_samples, n_cluster_nodes),
+        shape=(n_spots, n_candidate_domains),
     )
 
-    intersection = (membership.T @ membership).toarray()
-    cluster_sizes = np.diag(intersection)
-    union = (
-        cluster_sizes[:, None]
-        + cluster_sizes[None, :]
-        - intersection
+    weighted_intersection = (
+        candidate_domain_association.T
+        @ candidate_domain_association
+    ).toarray()
+    candidate_domain_sizes = np.diag(weighted_intersection)
+    weighted_union = (
+        candidate_domain_sizes[:, None]
+        + candidate_domain_sizes[None, :]
+        - weighted_intersection
     )
     with np.errstate(divide="ignore", invalid="ignore"):
-        jaccard_similarity = intersection / union
-    jaccard_similarity = np.nan_to_num(jaccard_similarity)
+        membership_view = weighted_intersection / weighted_union
+    membership_view = np.nan_to_num(membership_view)
 
-    final_similarity = jaccard_similarity.copy()
+    fused_reconciliation_scores = membership_view.copy()
     if spatial_coords is not None and beta > 0:
         spatial_adjacency = kneighbors_graph(
             spatial_coords,
@@ -81,28 +86,32 @@ def build_cluster_graph(
             mode="connectivity",
             include_self=False,
         )
-        spatial_connectivity = (
-            membership.T @ spatial_adjacency @ membership
+        candidate_domain_connectivity = (
+            candidate_domain_association.T
+            @ spatial_adjacency
+            @ candidate_domain_association
         ).toarray()
-        diagonal = np.diag(spatial_connectivity)
+        diagonal = np.diag(candidate_domain_connectivity)
         denominator = np.sqrt(np.outer(diagonal, diagonal))
         denominator[denominator == 0] = 1.0
-        spatial_similarity = spatial_connectivity / denominator
-        np.fill_diagonal(spatial_similarity, 1.0)
-        final_similarity = (
-            (1.0 - beta) * jaccard_similarity
-            + beta * spatial_similarity
+        tissue_space_view = candidate_domain_connectivity / denominator
+        np.fill_diagonal(tissue_space_view, 1.0)
+        fused_reconciliation_scores = (
+            (1.0 - beta) * membership_view
+            + beta * tissue_space_view
         )
 
-    graph = nx.Graph()
-    graph.add_nodes_from(range(n_cluster_nodes))
+    reconciliation_graph = nx.Graph()
+    reconciliation_graph.add_nodes_from(range(n_candidate_domains))
     row_indices, column_indices = np.triu_indices(
-        n_cluster_nodes, k=1
+        n_candidate_domains, k=1
     )
-    edge_weights = final_similarity[row_indices, column_indices]
+    edge_weights = fused_reconciliation_scores[
+        row_indices, column_indices
+    ]
     keep = edge_weights > edge_threshold
     if np.any(keep):
-        graph.add_weighted_edges_from(
+        reconciliation_graph.add_weighted_edges_from(
             zip(
                 row_indices[keep],
                 column_indices[keep],
@@ -110,21 +119,25 @@ def build_cluster_graph(
             )
         )
 
-    return graph, membership, n_cluster_nodes
+    return (
+        reconciliation_graph,
+        candidate_domain_association,
+        n_candidate_domains,
+    )
 
 
-def generate_weighted_walks(
-    graph,
-    n_cluster_nodes,
+def generate_weighted_domain_walks(
+    reconciliation_graph,
+    n_candidate_domains,
     num_walks=100,
     walk_length=10,
     seed=42,
 ):
-    """Generate weighted DeepWalk sequences on the cluster graph."""
+    """Sample higher-order contexts on the reconciliation graph."""
 
     random.seed(seed)
     walks = []
-    nodes = list(range(n_cluster_nodes))
+    nodes = list(range(n_candidate_domains))
 
     for _ in range(num_walks):
         random.shuffle(nodes)
@@ -132,12 +145,14 @@ def generate_weighted_walks(
             walk = [start_node]
             while len(walk) < walk_length:
                 current = walk[-1]
-                neighbors = list(graph.neighbors(current))
+                neighbors = list(
+                    reconciliation_graph.neighbors(current)
+                )
                 if not neighbors:
                     break
 
                 weights = [
-                    graph[current][neighbor]["weight"]
+                    reconciliation_graph[current][neighbor]["weight"]
                     for neighbor in neighbors
                 ]
                 if sum(weights) == 0:
@@ -159,15 +174,15 @@ def generate_weighted_walks(
     return walks
 
 
-def learn_cluster_embeddings(
+def learn_candidate_domain_representations(
     walks,
-    n_cluster_nodes,
+    n_candidate_domains,
     embedding_dim=16,
     window_size=2,
     seed=42,
     epochs=30,
 ):
-    """Learn skip-gram embeddings from the weighted walks."""
+    """Learn reconciled candidate-domain representations with Skip-gram."""
 
     model = Word2Vec(
         sentences=walks,
@@ -179,15 +194,20 @@ def learn_cluster_embeddings(
         epochs=epochs,
         seed=seed,
     )
-    embeddings = np.zeros((n_cluster_nodes, embedding_dim))
-    for node in range(n_cluster_nodes):
+    candidate_domain_representations = np.zeros(
+        (n_candidate_domains, embedding_dim)
+    )
+    for node in range(n_candidate_domains):
         if str(node) in model.wv:
-            embeddings[node] = model.wv[str(node)]
+            candidate_domain_representations[node] = model.wv[str(node)]
 
-    return embeddings
+    return candidate_domain_representations
 
 
-def compute_sample_embeddings(membership, cluster_embeddings):
-    """Project global cluster embeddings back to spots."""
+def project_reconciled_spot_representations(
+    candidate_domain_association,
+    candidate_domain_representations,
+):
+    """Project reconciled candidate-domain information to spots."""
 
-    return membership @ cluster_embeddings
+    return candidate_domain_association @ candidate_domain_representations

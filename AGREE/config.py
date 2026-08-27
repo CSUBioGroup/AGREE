@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class AGREEConfig:
-    """Experiment-facing parameters for AGREE."""
+    """Representation and domain-context parameters for AGREE."""
 
     embedding_dim: int = 16
     walk_length: int = 10

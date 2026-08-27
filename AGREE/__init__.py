@@ -1,4 +1,4 @@
-"""AGREE: ensemble consensus clustering for spatial transcriptomics."""
+"""AGREE: adaptive graph reconciliation for spatial transcriptomics."""
 
 from .config import AGREEConfig
 from .AGREE import run_agree

@@ -1,13 +1,14 @@
 Usage
 =====
 
-Import the public API and provide one label vector per base method:
+Import the public API and provide one label vector per base spatial clustering
+method:
 
 .. code-block:: python
 
    from AGREE import AGREEConfig, run_agree
 
-   labels = run_agree(
+   reconciled_domains = run_agree(
        base_labels_list,
        n_clusters,
        spatial_coords=spatial,

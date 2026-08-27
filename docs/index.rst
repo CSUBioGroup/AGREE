@@ -1,10 +1,11 @@
 AGREE Documentation
 ===================
 
-AGREE (Aggregated Graph-based Refinement for Enhanced Ensemble Clustering in
-Spatial Transcriptomics) integrates multiple spatial-domain partitions through
-quality-aware graph construction, weighted DeepWalk embeddings, consensus
-clustering, and spatial label refinement.
+AGREE is an adaptive graph reconciliation framework for ensemble spatial domain
+identification in spatial transcriptomics. It reconciles heterogeneous base
+partitions through reliability calibration, dual-view relational fusion,
+higher-order domain-context modeling, membership-mediated spot projection, and
+resolution-aware spatial refinement.
 
 .. toctree::
    :maxdepth: 2

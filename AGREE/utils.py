@@ -17,24 +17,24 @@ def fix_seed(seed=42):
     os.environ["PYTHONHASHSEED"] = str(seed)
 
 
-def prepare_labels(labels_list):
-    """Encode each base partition independently as integer labels."""
+def encode_base_partitions(base_partitions):
+    """Recode each base partition independently as integer labels."""
 
-    if len(labels_list) == 0:
-        raise ValueError("labels_list must contain at least one partition.")
+    if len(base_partitions) == 0:
+        raise ValueError("base_partitions must contain at least one partition.")
 
-    lengths = {len(labels) for labels in labels_list}
+    lengths = {len(labels) for labels in base_partitions}
     if len(lengths) != 1:
         raise ValueError("All base partitions must have the same length.")
 
     return [
         pd.Categorical(np.asarray(labels)).codes
-        for labels in labels_list
+        for labels in base_partitions
     ]
 
 
-def cluster_sample_embeddings(sample_embeddings, n_clusters):
-    """Obtain consensus labels with cosine complete-linkage clustering."""
+def form_consensus_domains(spot_representations, n_clusters):
+    """Form initial consensus domains with agglomerative clustering."""
 
     try:
         clusterer = AgglomerativeClustering(
@@ -49,48 +49,48 @@ def cluster_sample_embeddings(sample_embeddings, n_clusters):
             linkage="complete",
         )
 
-    return clusterer.fit_predict(sample_embeddings)
+    return clusterer.fit_predict(spot_representations)
 
 
-def refine_labels(
-    labels,
+def apply_resolution_aware_spatial_refinement(
+    initial_domains,
     spatial_coords,
     alpha=2.0,
     consensus_threshold=0.6,
 ):
-    """Refine labels using adaptive-radius spatial majority voting."""
+    """Apply dataset-scaled, support-constrained spatial relabeling."""
 
     nearest_neighbors = NearestNeighbors(
         n_neighbors=2
     ).fit(spatial_coords)
     distances, _ = nearest_neighbors.kneighbors(spatial_coords)
     median_distance = np.median(distances[:, 1])
-    dynamic_radius = alpha * median_distance
+    refinement_radius = alpha * median_distance
 
     radius_neighbors = NearestNeighbors(
-        radius=dynamic_radius
+        radius=refinement_radius
     ).fit(spatial_coords)
     _, neighbor_indices = radius_neighbors.radius_neighbors(
         spatial_coords
     )
 
-    refined_labels = np.copy(labels)
+    reconciled_domains = np.copy(initial_domains)
     for spot_index, neighbors in enumerate(neighbor_indices):
         neighbors = neighbors[neighbors != spot_index]
         if len(neighbors) == 0:
             continue
 
-        neighbor_labels = labels[neighbors]
-        unique_labels, counts = np.unique(
-            neighbor_labels,
+        neighbor_domains = initial_domains[neighbors]
+        unique_domains, counts = np.unique(
+            neighbor_domains,
             return_counts=True,
         )
-        majority_index = np.argmax(counts)
-        majority_ratio = counts[majority_index] / len(neighbors)
+        dominant_index = np.argmax(counts)
+        local_support = counts[dominant_index] / len(neighbors)
 
-        if majority_ratio >= consensus_threshold:
-            refined_labels[spot_index] = unique_labels[
-                majority_index
+        if local_support >= consensus_threshold:
+            reconciled_domains[spot_index] = unique_domains[
+                dominant_index
             ]
 
-    return refined_labels
+    return reconciled_domains

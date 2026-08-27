@@ -1,9 +1,11 @@
 # AGREE
 
-AGREE (Aggregated Graph-based Refinement for Enhanced Ensemble Clustering in
-Spatial Transcriptomics) integrates multiple spatial-domain partitions using
-quality-aware graph construction, weighted DeepWalk embeddings, consensus
-clustering, and spatial label refinement.
+AGREE is an adaptive graph reconciliation framework for ensemble spatial domain
+identification in spatial transcriptomics. It treats clusters from heterogeneous
+base partitions as candidate spatial-domain hypotheses and reconciles them
+through unsupervised reliability calibration, dual-view relational fusion,
+higher-order domain-context modeling, membership-mediated spot projection, and
+resolution-aware spatial refinement.
 
 ## Installation
 
@@ -47,10 +49,10 @@ pip install -r requirements.txt
 
 ```text
 AGREE/
-|-- config.py     Public model configuration
-|-- model.py      Weighting, graph construction, and DeepWalk components
-|-- utils.py      Label processing, clustering, and spatial refinement
-|-- AGREE.py      Main AGREE workflow and progress logging
+|-- config.py     Representation and domain-context parameters
+|-- model.py      Reliability calibration, relational fusion, and context modeling
+|-- utils.py      Partition encoding, consensus formation, and spatial refinement
+|-- AGREE.py      Adaptive graph reconciliation workflow and progress logging
 |-- __init__.py   Public package interface
 ```
 
@@ -81,15 +83,15 @@ see the [official documentation](https://agree.readthedocs.io/en/latest/index.ht
 ## Online Platform
 
 The [AGREE Online Platform](https://agree.csuligroup.com) provides direct
-access to AGREE and allows users to experience its consensus clustering and
-spatial-domain analysis capabilities without a local installation.
+access to AGREE and allows users to experience its adaptive graph reconciliation
+and spatial-domain analysis capabilities without a local installation.
 
 ## Compared Methods
 
-The following spatial-domain detection and ensemble consensus methods were
-used for performance benchmarking.
+The following spatial-domain identification and ensemble methods were used for
+performance benchmarking.
 
-### Base Spatial-Domain Detection Methods
+### Base Spatial Clustering Methods
 
 - [BASS](https://github.com/zhengli09/BASS)
 - [SpatialPCA](https://github.com/shangll123/SpatialPCA)
@@ -101,7 +103,7 @@ used for performance benchmarking.
 - [CCST](https://github.com/xiaoyeye/CCST)
 - [SpaGCN](https://github.com/jianhuupenn/SpaGCN)
 
-### Ensemble Consensus Methods
+### Competing Ensemble Methods
 
 - [EnSDD](https://doi.org/10.1038/s42003-024-07001-y)
 - [SpatialESD](https://doi.org/10.1002/advs.202520912)

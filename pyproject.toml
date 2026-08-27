@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "AGREE"
 version = "0.1.0"
-description = "Spatial transcriptomics ensemble consensus clustering with weighted DeepWalk."
+description = "Adaptive graph reconciliation for ensemble spatial domain identification."
 readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}

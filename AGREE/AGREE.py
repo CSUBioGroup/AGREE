@@ -1,20 +1,20 @@
-"""End-to-end workflow for AGREE consensus clustering."""
+"""End-to-end AGREE adaptive graph reconciliation workflow."""
 
 import time
 
 from .config import AGREEConfig
 from .model import (
-    build_cluster_graph,
-    compute_partition_weights,
-    compute_sample_embeddings,
-    generate_weighted_walks,
-    learn_cluster_embeddings,
+    calibrate_partition_reliability,
+    construct_reconciliation_graph,
+    generate_weighted_domain_walks,
+    learn_candidate_domain_representations,
+    project_reconciled_spot_representations,
 )
 from .utils import (
-    cluster_sample_embeddings,
+    apply_resolution_aware_spatial_refinement,
+    encode_base_partitions,
     fix_seed,
-    prepare_labels,
-    refine_labels,
+    form_consensus_domains,
 )
 
 
@@ -27,42 +27,43 @@ def run_agree(
     return_details=False,
     verbose=True,
 ):
-    """Run the complete AGREE consensus clustering workflow."""
+    """Reconcile base partitions into unified spatial domains with AGREE."""
 
     start_time = time.perf_counter()
     config = config or AGREEConfig()
-    labels_list = list(labels_list)
+    base_partitions = list(labels_list)
     fix_seed()
 
     if method_names is None:
         method_names = [
             "Partition {}".format(index)
-            for index in range(len(labels_list))
+            for index in range(len(base_partitions))
         ]
-    elif len(method_names) != len(labels_list):
+    elif len(method_names) != len(base_partitions):
         raise ValueError(
             "method_names must match the number of partitions."
         )
 
     if verbose:
-        print("AGREE consensus clustering")
-        print("Samples: {}".format(len(labels_list[0])))
-        print("Base partitions: {}".format(len(labels_list)))
+        print("AGREE adaptive graph reconciliation")
+        print("Spots: {}".format(len(base_partitions[0])))
+        print("Base partitions: {}".format(len(base_partitions)))
         print()
-        print("[1/6] Encoding base partitions")
+        print(
+            "[1/5] Unsupervised reliability calibration and "
+            "candidate-domain association encoding"
+        )
 
-    encoded_labels = prepare_labels(labels_list)
-
-    if verbose:
-        print("[2/6] Computing partition weights")
-
-    partition_weights = compute_partition_weights(encoded_labels)
+    encoded_partitions = encode_base_partitions(base_partitions)
+    reliability_weights = calibrate_partition_reliability(
+        encoded_partitions
+    )
 
     if verbose:
         label_width = max(
             len(str(name)) for name in method_names
         ) + 1
-        for name, weight in zip(method_names, partition_weights):
+        for name, weight in zip(method_names, reliability_weights):
             print(
                 "  {name:<{width}} {weight:.4f}".format(
                     name=str(name) + ":",
@@ -71,65 +72,80 @@ def run_agree(
                 )
             )
         print()
-        print("[3/6] Building cluster association graph")
+        print(
+            "[2/5] Dual-view relational fusion and reconciliation "
+            "graph construction"
+        )
 
-    graph, membership, n_cluster_nodes = build_cluster_graph(
-        encoded_labels,
-        partition_weights,
+    (
+        reconciliation_graph,
+        candidate_domain_association,
+        n_candidate_domains,
+    ) = construct_reconciliation_graph(
+        encoded_partitions,
+        reliability_weights,
         spatial_coords=spatial_coords,
     )
 
     if verbose:
-        print("  Cluster nodes: {}".format(n_cluster_nodes))
+        print(
+            "  Candidate-domain nodes: {}".format(
+                n_candidate_domains
+            )
+        )
         print()
-        print("[4/6] Generating weighted random walks")
+        print("[3/5] Higher-order domain-context modeling")
 
-    walks = generate_weighted_walks(
-        graph,
-        n_cluster_nodes,
+    walks = generate_weighted_domain_walks(
+        reconciliation_graph,
+        n_candidate_domains,
         walk_length=config.walk_length,
     )
+    candidate_domain_representations = (
+        learn_candidate_domain_representations(
+            walks,
+            n_candidate_domains,
+            embedding_dim=config.embedding_dim,
+            window_size=config.window_size,
+        )
+    )
 
     if verbose:
-        print("  Walks: {}".format(len(walks)))
+        print("  Weighted walks: {}".format(len(walks)))
         print("  Walk length: {}".format(config.walk_length))
-        print()
-        print("[5/6] Learning DeepWalk embeddings")
-
-    cluster_embeddings = learn_cluster_embeddings(
-        walks,
-        n_cluster_nodes,
-        embedding_dim=config.embedding_dim,
-        window_size=config.window_size,
-    )
-    sample_embeddings = compute_sample_embeddings(
-        membership,
-        cluster_embeddings,
-    )
-
-    if verbose:
         print(
-            "  Cluster embedding shape: {}".format(
-                cluster_embeddings.shape
-            )
-        )
-        print(
-            "  Spot embedding shape: {}".format(
-                sample_embeddings.shape
+            "  Candidate-domain representation shape: {}".format(
+                candidate_domain_representations.shape
             )
         )
         print()
         print(
-            "[6/6] Consensus clustering and spatial refinement"
+            "[4/5] Membership-mediated spot projection and "
+            "consensus formation"
         )
 
-    consensus_labels = cluster_sample_embeddings(
-        sample_embeddings,
+    spot_representations = project_reconciled_spot_representations(
+        candidate_domain_association,
+        candidate_domain_representations,
+    )
+    initial_consensus_domains = form_consensus_domains(
+        spot_representations,
         n_clusters,
     )
+
+    if verbose:
+        print(
+            "  Reconciled spot representation shape: {}".format(
+                spot_representations.shape
+            )
+        )
+        print()
+        print("[5/5] Resolution-aware spatial refinement")
+
+    reconciled_domains = initial_consensus_domains
     if spatial_coords is not None:
-        consensus_labels = refine_labels(
-            consensus_labels,
+        reconciled_domains = apply_resolution_aware_spatial_refinement(
+            initial_consensus_domains,
             spatial_coords,
         )
 
@@ -143,13 +159,15 @@ def run_agree(
         )
 
     if not return_details:
-        return consensus_labels
+        return reconciled_domains
 
     details = {
-        "partition_weights": partition_weights,
-        "n_cluster_nodes": n_cluster_nodes,
-        "n_graph_edges": graph.number_of_edges(),
+        "reliability_weights": reliability_weights,
+        "n_candidate_domains": n_candidate_domains,
+        "n_reconciliation_edges": (
+            reconciliation_graph.number_of_edges()
+        ),
         "n_walks": len(walks),
         "config": config,
     }
-    return consensus_labels, details
+    return reconciled_domains, details

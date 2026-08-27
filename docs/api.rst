@@ -9,14 +9,14 @@ Public interface
 
 .. autofunction:: AGREE.AGREE.run_agree
 
-Core model components
----------------------
+Adaptive graph reconciliation components
+----------------------------------------
 
 .. automodule:: AGREE.model
    :members:
 
-General utilities
------------------
+Consensus and refinement utilities
+----------------------------------
 
 .. automodule:: AGREE.utils
    :members:
